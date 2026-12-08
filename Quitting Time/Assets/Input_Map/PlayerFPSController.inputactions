@@ -37,7 +37,7 @@
                     "priority": 0
                 },
                 {
-                    "name": "Breath",
+                    "name": "Breathing_Held",
                     "type": "Button",
                     "id": "fe27e0cb-08df-42b1-824f-3a21a9357e85",
                     "expectedControlType": "",
@@ -169,10 +169,10 @@
                     "name": "",
                     "id": "77535313-3edc-43ed-861f-f704d1f5c69b",
                     "path": "<Keyboard>/b",
-                    "interactions": "",
+                    "interactions": "Hold",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
-                    "action": "Breath",
+                    "action": "Breathing_Held",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

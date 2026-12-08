@@ -123,7 +123,7 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
                     ""priority"": 0
                 },
                 {
-                    ""name"": ""Breath"",
+                    ""name"": ""Breathing_Held"",
                     ""type"": ""Button"",
                     ""id"": ""fe27e0cb-08df-42b1-824f-3a21a9357e85"",
                     ""expectedControlType"": """",
@@ -255,10 +255,10 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
                     ""name"": """",
                     ""id"": ""77535313-3edc-43ed-861f-f704d1f5c69b"",
                     ""path"": ""<Keyboard>/b"",
-                    ""interactions"": """",
+                    ""interactions"": ""Hold"",
                     ""processors"": """",
                     ""groups"": "";Keyboard&Mouse"",
-                    ""action"": ""Breath"",
+                    ""action"": ""Breathing_Held"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -322,7 +322,7 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
         m_Player_Controls_Move = m_Player_Controls.FindAction("Move", throwIfNotFound: true);
         m_Player_Controls_Look = m_Player_Controls.FindAction("Look", throwIfNotFound: true);
         m_Player_Controls_Crouch = m_Player_Controls.FindAction("Crouch", throwIfNotFound: true);
-        m_Player_Controls_Breath = m_Player_Controls.FindAction("Breath", throwIfNotFound: true);
+        m_Player_Controls_Breathing_Held = m_Player_Controls.FindAction("Breathing_Held", throwIfNotFound: true);
         m_Player_Controls_Objects_Interact = m_Player_Controls.FindAction("Objects_Interact", throwIfNotFound: true);
         m_Player_Controls_Sprint = m_Player_Controls.FindAction("Sprint", throwIfNotFound: true);
         m_Player_Controls_Physics_Interact = m_Player_Controls.FindAction("Physics_Interact", throwIfNotFound: true);
@@ -410,7 +410,7 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_Controls_Move;
     private readonly InputAction m_Player_Controls_Look;
     private readonly InputAction m_Player_Controls_Crouch;
-    private readonly InputAction m_Player_Controls_Breath;
+    private readonly InputAction m_Player_Controls_Breathing_Held;
     private readonly InputAction m_Player_Controls_Objects_Interact;
     private readonly InputAction m_Player_Controls_Sprint;
     private readonly InputAction m_Player_Controls_Physics_Interact;
@@ -439,9 +439,9 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @Crouch => m_Wrapper.m_Player_Controls_Crouch;
         /// <summary>
-        /// Provides access to the underlying input action "Player_Controls/Breath".
+        /// Provides access to the underlying input action "Player_Controls/Breathing_Held".
         /// </summary>
-        public InputAction @Breath => m_Wrapper.m_Player_Controls_Breath;
+        public InputAction @Breathing_Held => m_Wrapper.m_Player_Controls_Breathing_Held;
         /// <summary>
         /// Provides access to the underlying input action "Player_Controls/Objects_Interact".
         /// </summary>
@@ -493,9 +493,9 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
             @Crouch.started += instance.OnCrouch;
             @Crouch.performed += instance.OnCrouch;
             @Crouch.canceled += instance.OnCrouch;
-            @Breath.started += instance.OnBreath;
-            @Breath.performed += instance.OnBreath;
-            @Breath.canceled += instance.OnBreath;
+            @Breathing_Held.started += instance.OnBreathing_Held;
+            @Breathing_Held.performed += instance.OnBreathing_Held;
+            @Breathing_Held.canceled += instance.OnBreathing_Held;
             @Objects_Interact.started += instance.OnObjects_Interact;
             @Objects_Interact.performed += instance.OnObjects_Interact;
             @Objects_Interact.canceled += instance.OnObjects_Interact;
@@ -528,9 +528,9 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
             @Crouch.started -= instance.OnCrouch;
             @Crouch.performed -= instance.OnCrouch;
             @Crouch.canceled -= instance.OnCrouch;
-            @Breath.started -= instance.OnBreath;
-            @Breath.performed -= instance.OnBreath;
-            @Breath.canceled -= instance.OnBreath;
+            @Breathing_Held.started -= instance.OnBreathing_Held;
+            @Breathing_Held.performed -= instance.OnBreathing_Held;
+            @Breathing_Held.canceled -= instance.OnBreathing_Held;
             @Objects_Interact.started -= instance.OnObjects_Interact;
             @Objects_Interact.performed -= instance.OnObjects_Interact;
             @Objects_Interact.canceled -= instance.OnObjects_Interact;
@@ -618,12 +618,12 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnCrouch(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "Breath" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "Breathing_Held" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnBreath(InputAction.CallbackContext context);
+        void OnBreathing_Held(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "Objects_Interact" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

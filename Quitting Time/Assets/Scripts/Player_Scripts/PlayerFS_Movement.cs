@@ -1,10 +1,12 @@
 ﻿using System.Diagnostics.Contracts;
 using System.Runtime.CompilerServices;
-using UnityEditor.AdaptivePerformance.Editor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.HID;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using static UnityEngine.InputSystem.InputAction;
 
 
 public class PlayerFS_Movement : MonoBehaviour
@@ -59,11 +61,17 @@ public class PlayerFS_Movement : MonoBehaviour
     public float maxLookAngle = 90f;
     public float verticalRotation = 0f;
 
+    private enum BreathState { Ready, Holding, Recovering}
+    private BreathState breathState = BreathState.Ready;
+    private BreathState previousBreathState = BreathState.Ready;
+
+
     [Header("Breathing Settings")]
-    private bool isBreathing;
-    public float Breathing_Time_Held;
-    private float Breath_Recovery;
-    private float Held_Time;
+    public float breathHoldTime = 20f;
+    public float breathRecoveryTime = 2f;
+
+    private float breathHoldTimer = 0f;
+    private float breathRecoveryTimer = 0f;
 
     [Header("Hiding Settings")]
     private bool isHidden;
@@ -87,16 +95,36 @@ public class PlayerFS_Movement : MonoBehaviour
     private InputAction Look;
     private InputAction sprint;
     private InputAction Crouch;
-    private InputAction Breath;
+    private InputAction Breathing_Held;
     private InputAction Inventory;
     private InputAction Physics_Interact;
     private InputAction Objects_Interact;
 
+    [Header("Breathing Vignette Settings")]
+    public float maxVignetteIntensity = 0.85f;
+    private Vignette vignette;
+
+    [Header("Breath Particle Settings")]
+    public Transform breathOrigin; 
+    public float particleScale = 0.1f;
+    private UnityEngine.ParticleSystem breathParticle;
+    private float particleCooldown = 0.1f;
+    private float cooldownTimer = 0f;
+
+
 
     private void Awake()
     {
+      
         PlayerControls = new PlayerFPSController();
         capsule = GetComponent<CapsuleCollider>();
+
+        
+        PlayerControls.Player_Controls.Move.Enable();
+        PlayerControls.Player_Controls.Look.Enable();
+        PlayerControls.Player_Controls.Sprint.Enable();
+        PlayerControls.Player_Controls.Crouch.Enable();
+        PlayerControls.Player_Controls.Breathing_Held.Enable();
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -108,12 +136,49 @@ public class PlayerFS_Movement : MonoBehaviour
         InventoryOpen = false;
         isCrouched = false;
         isProne = false;
-        isBreathing = false;
 
         baseCameraY = standCameraY;
         playerCamera.localPosition = new Vector3(0f, baseCameraY, 0f);
         Cursor.lockState = CursorLockMode.Locked;
+        UnityEngine.Rendering.Volume[] allVolumes = FindObjectsOfType<UnityEngine.Rendering.Volume>();
 
+        foreach (UnityEngine.Rendering.Volume vol in allVolumes)
+        {
+            if (vol.isGlobal && vol.profile != null)
+            {
+                bool found = vol.profile.TryGet<Vignette>(out vignette);
+                Debug.Log("Vignette found: " + found);
+                break;
+            }
+        }
+
+        breathState = BreathState.Ready;
+        previousBreathState = breathState;
+
+        // Initialize particles with Ready state settings
+        if (breathParticle == null && breathOrigin != null)
+        {
+            breathParticle = breathOrigin.GetComponentInChildren<ParticleSystem>();
+        }
+
+        if (breathParticle != null)
+        {
+            breathParticle.Stop();
+            breathParticle.Clear();
+
+            var main = breathParticle.main;
+            main.simulationSpeed = 1f;
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.3f, 0.6f);
+            main.startSize = particleScale;
+            main.duration = 1f;
+
+            breathParticle.Play();
+            Debug.Log("Particles playing at start with Ready settings!");
+        }
+        else
+        {
+            Debug.LogError("Still can't find particle system!");
+        }
     }
 
     // Update is called once per frame
@@ -142,6 +207,60 @@ public class PlayerFS_Movement : MonoBehaviour
             }
         }
 
+       switch (breathState)
+        {
+            case BreathState.Holding:
+               
+                float breathFraction = breathHoldTimer / breathHoldTime;
+                float intensity = Mathf.Lerp(maxVignetteIntensity, 0f, 1f - breathFraction);
+
+                if (vignette != null)
+                {
+                    vignette.intensity.value = intensity;
+                    Debug.Log("Holding - Intensity: " + intensity + " Timer: " + breathHoldTimer);
+                }
+
+                
+                breathHoldTimer -= Time.deltaTime;
+                breathHoldTimer = Mathf.Max(0f, breathHoldTimer);
+
+                if (breathHoldTimer <= 0f)
+                {
+                    breathHoldTimer = 0f;
+                    breathState = BreathState.Recovering;
+                    breathRecoveryTimer = breathRecoveryTime;
+                    Debug.Log("Out of breath! Starting recovery.");
+                }
+                break;
+
+            case BreathState.Recovering:
+
+                breathRecoveryTimer -= Time.deltaTime;
+                breathRecoveryTimer = Mathf.Max(0f, breathRecoveryTimer);
+                float recoveryFraction = breathRecoveryTimer / breathRecoveryTime;
+                float recoveryIntensity = maxVignetteIntensity * recoveryFraction;
+
+                if (vignette != null)
+                {
+                    vignette.intensity.value = recoveryIntensity;
+                }
+
+                if (breathRecoveryTimer <= 0f)
+                {
+                    breathRecoveryTimer = 0f;
+                    breathState = BreathState.Ready;
+
+                    if (vignette != null)
+                    {
+                        vignette.intensity.value = 0f;
+                    }
+                }
+                break;
+
+            case BreathState.Ready:               
+                break;
+        }
+
         Vector2 lookInput = Look.ReadValue<Vector2>();
         RotateCamera(lookInput);
 
@@ -155,7 +274,7 @@ public class PlayerFS_Movement : MonoBehaviour
             {
                 crouchHoldTimer += Time.deltaTime;
 
-                if(crouchHoldTimer >= crouchHoldTime)
+                if (crouchHoldTimer >= crouchHoldTime)
                 {
                     SetTargetStance(Stance.Prone);
                     crouchHoldTimer = 0f;
@@ -168,10 +287,10 @@ public class PlayerFS_Movement : MonoBehaviour
             }
         }
 
-        if(isTransitioning)
+        if (isTransitioning)
         {
             transitionTimer += Time.deltaTime;
-            float t = Mathf.Clamp01(transitionTimer/ transitionDuration);
+            float t = Mathf.Clamp01(transitionTimer / transitionDuration);
             t = t * t * (3f - 2f * t);
 
             float fromHeight = GetHeightForStance(currentStance);
@@ -183,8 +302,8 @@ public class PlayerFS_Movement : MonoBehaviour
 
             capsule.height = Mathf.Lerp(fromHeight, toHeight, t);
             capsule.center = new Vector3(0f, Mathf.Lerp(fromCenter, toCenter, t), 0f);
-            playerCamera.localPosition = new Vector3 (playerCamera.localPosition.x,
-                baseCameraY = Mathf.Lerp (fromCamY, toCamY, t),
+            playerCamera.localPosition = new Vector3(playerCamera.localPosition.x,
+                baseCameraY = Mathf.Lerp(fromCamY, toCamY, t),
                 playerCamera.localPosition.z);
 
             float fromRadius = GetRadiusForStance(currentStance);
@@ -200,8 +319,14 @@ public class PlayerFS_Movement : MonoBehaviour
             }
         }
 
-    }
+        cooldownTimer -= Time.deltaTime;
+        if (cooldownTimer <= 0f)
+        {
+            UpdateBreathParticles();
+            cooldownTimer = particleCooldown;
+        }
 
+    }
     private void FixedUpdate()
     {
         float currentSpeed = GetSpeedForStance();
@@ -257,7 +382,7 @@ public class PlayerFS_Movement : MonoBehaviour
     {
         Move = PlayerControls.Player_Controls.Move;
         Move.Enable();
-        
+
         Look = PlayerControls.Player_Controls.Look;
         Look.Enable();
 
@@ -270,6 +395,12 @@ public class PlayerFS_Movement : MonoBehaviour
         Crouch.Enable();
         Crouch.performed += OnCrouchedPressed;
         Crouch.canceled += OnCrouchReleased;
+
+        Breathing_Held = PlayerControls.Player_Controls.Breathing_Held;
+        Breathing_Held.Enable();
+        Breathing_Held.performed += OnBreathHeldPressed;
+        Breathing_Held.canceled += OnBreathReleased;
+
     }
 
     private void OnDisable()
@@ -280,12 +411,13 @@ public class PlayerFS_Movement : MonoBehaviour
         Crouch.Disable();
         Crouch.performed -= OnCrouchedPressed;
         Crouch.canceled -= OnCrouchReleased;
+        Breathing_Held.Disable();
 
     }
 
     private void Sprinting(InputAction.CallbackContext context)
     {
-        if(!isSprinting)
+        if (!isSprinting)
         {
             isSprinting = true;
             sprintTimer = SprintTime;
@@ -303,16 +435,129 @@ public class PlayerFS_Movement : MonoBehaviour
         }
     }
 
+    private void OnBreathHeldPressed(InputAction.CallbackContext callbackContext)
+    {
+        Debug.Log("ON BREATH PRESSED CALLED! State: " + breathState);
+
+        if (breathState == BreathState.Ready)
+        {
+            breathState = BreathState.Holding;
+            breathHoldTimer = breathHoldTime;
+            Debug.Log("STATE CHANGED TO HOLDING! Timer: " + breathHoldTimer);
+        }
+
+        else
+        {
+            Debug.LogWarning("State NOT READY - is " +  breathState);
+        }
+    }
+
+    private void OnBreathReleased(InputAction.CallbackContext ctx)
+    {
+        if (breathState == BreathState.Holding)
+        {
+            float breathElapsed = breathHoldTime - breathHoldTimer;
+            float minHoldTime = breathHoldTime * 0.3f; // Must hold at least 30% of breath time
+
+            if (breathElapsed < minHoldTime)
+            {
+                // Released too early — penalize with shorter recovery
+                breathState = BreathState.Recovering;
+                breathRecoveryTimer = breathRecoveryTime * 0.5f; // Half recovery time
+                Debug.Log("Released too early! Reduced recovery time.");
+            }
+            else
+            {
+                // Held long enough — start normal recovery
+                breathState = BreathState.Recovering;
+                breathRecoveryTimer = breathRecoveryTime;
+                Debug.Log("Released after good hold. Starting recovery.");
+            }
+        }
+
+    }
+
+    private void UpdateBreathParticles()
+    {
+        // Find the particle system if not yet assigned
+        if (breathParticle == null)
+        {
+            if (breathOrigin != null)
+            {
+                breathParticle = breathOrigin.GetComponent<ParticleSystem>();
+                if (breathParticle == null)
+                {
+                    // Try to find it in children
+                    breathParticle = breathOrigin.GetComponentInChildren<ParticleSystem>();
+                }
+            }
+
+            if (breathParticle == null)
+            {
+                Debug.LogError("No ParticleSystem found on breathOrigin or its children!");
+                return;
+            }
+
+            Debug.Log("Found ParticleSystem!");
+        }
+
+        // Only act when the state changes
+        if (breathState == previousBreathState) return;
+        previousBreathState = breathState;
+
+        switch (breathState)
+        {
+            //Normal steady breathing
+            case BreathState.Ready:
+                breathParticle.Stop();
+                breathParticle.Clear();
+
+                var main = breathParticle.main;
+                main.simulationSpeed = 1f;
+                main.startSpeed = new ParticleSystem.MinMaxCurve(0.3f, 0.6f);
+                main.startSize = particleScale;
+                main.duration = 1f;
+                
+
+                breathParticle.Play();
+                Debug.Log("Playing Ready particles!");
+                break;
+
+           //No breath
+            case BreathState.Holding:
+                breathParticle.Stop();
+                breathParticle.Clear();
+                Debug.Log("Stopped particles for Holding");
+                break;
+
+            //Fast, Frantic, Breathing
+            case BreathState.Recovering:
+                breathParticle.Stop();
+                breathParticle.Clear();
+
+                var mainRecover = breathParticle.main;
+                mainRecover.simulationSpeed = 5f;
+                mainRecover.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 1.5f);
+                mainRecover.startSize = particleScale * 1.5f;
+                mainRecover.duration = 0.3f;
+                
+
+                breathParticle.Play();
+                Debug.Log("Playing Recovering particles!");
+                break;
+        }
+    }
+
     private void OnCrouchedPressed(InputAction.CallbackContext ctx)
     {
-      switch (currentStance)
+        switch (currentStance)
         {
             case Stance.Idle:
                 SetTargetStance(Stance.Crouched);
                 break;
 
             case Stance.Crouched:
-                          
+
                 break;
 
             case Stance.Prone:
@@ -322,7 +567,7 @@ public class PlayerFS_Movement : MonoBehaviour
         }
     }
 
-    private void OnCrouchReleased(InputAction.CallbackContext ctx) 
+    private void OnCrouchReleased(InputAction.CallbackContext ctx)
     {
         if (currentStance == Stance.Crouched && targetStance == Stance.Crouched)
         {
@@ -333,6 +578,7 @@ public class PlayerFS_Movement : MonoBehaviour
             crouchHoldTimer = 0f;
         }
     }
+
 
     private void RotateCamera(Vector2 lookInput)
     {
@@ -353,8 +599,8 @@ public class PlayerFS_Movement : MonoBehaviour
         {
             return;
         }
-        
-        if(newStance == currentStance)
+
+        if (newStance == currentStance)
         {
             return;
         }
@@ -369,8 +615,10 @@ public class PlayerFS_Movement : MonoBehaviour
     {
         Stance.Idle => standHeight,
         Stance.Crouched => crouchHeight,
-        Stance.Prone => proneHeight, _
-     => standHeight};
+        Stance.Prone => proneHeight,
+        _
+     => standHeight
+    };
 
     private float GetCenterYForStance(Stance s) => s switch
     {
@@ -403,4 +651,9 @@ public class PlayerFS_Movement : MonoBehaviour
         Stance.Prone => proneRadius,
         _ => standRadius
     };
+
+   
 }
+
+
+
