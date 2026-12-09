@@ -3,19 +3,20 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 3
-  tags: []
+  tags:
+  - Floor
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - Hidden_Layer
+  - 
   - Water
   - UI
   - Post Processing
-  - 
-  - 
-  - 
-  - 
+  - Hidden_Layer
+  - Player Layer
+  - PIckUp_Layer
+  - Cleaning_Layer
   - 
   - 
   - 

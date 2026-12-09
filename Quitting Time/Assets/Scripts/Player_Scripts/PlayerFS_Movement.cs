@@ -97,7 +97,6 @@ public class PlayerFS_Movement : MonoBehaviour
     private InputAction Crouch;
     private InputAction Breathing_Held;
     private InputAction Inventory;
-    private InputAction Physics_Interact;
     private InputAction Objects_Interact;
 
     [Header("Breathing Vignette Settings")]

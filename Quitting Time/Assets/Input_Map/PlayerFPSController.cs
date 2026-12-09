@@ -133,7 +133,7 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
                     ""priority"": 0
                 },
                 {
-                    ""name"": ""Objects_Interact"",
+                    ""name"": ""Item_Stored"",
                     ""type"": ""Button"",
                     ""id"": ""b33ac25e-d040-412a-bdc9-de953fab5253"",
                     ""expectedControlType"": """",
@@ -269,7 +269,7 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
                     ""interactions"": ""Press"",
                     ""processors"": """",
                     ""groups"": "";Keyboard&Mouse"",
-                    ""action"": ""Objects_Interact"",
+                    ""action"": ""Item_Stored"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -323,7 +323,7 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
         m_Player_Controls_Look = m_Player_Controls.FindAction("Look", throwIfNotFound: true);
         m_Player_Controls_Crouch = m_Player_Controls.FindAction("Crouch", throwIfNotFound: true);
         m_Player_Controls_Breathing_Held = m_Player_Controls.FindAction("Breathing_Held", throwIfNotFound: true);
-        m_Player_Controls_Objects_Interact = m_Player_Controls.FindAction("Objects_Interact", throwIfNotFound: true);
+        m_Player_Controls_Item_Stored = m_Player_Controls.FindAction("Item_Stored", throwIfNotFound: true);
         m_Player_Controls_Sprint = m_Player_Controls.FindAction("Sprint", throwIfNotFound: true);
         m_Player_Controls_Physics_Interact = m_Player_Controls.FindAction("Physics_Interact", throwIfNotFound: true);
         m_Player_Controls_Inventory = m_Player_Controls.FindAction("Inventory", throwIfNotFound: true);
@@ -411,7 +411,7 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_Controls_Look;
     private readonly InputAction m_Player_Controls_Crouch;
     private readonly InputAction m_Player_Controls_Breathing_Held;
-    private readonly InputAction m_Player_Controls_Objects_Interact;
+    private readonly InputAction m_Player_Controls_Item_Stored;
     private readonly InputAction m_Player_Controls_Sprint;
     private readonly InputAction m_Player_Controls_Physics_Interact;
     private readonly InputAction m_Player_Controls_Inventory;
@@ -443,9 +443,9 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @Breathing_Held => m_Wrapper.m_Player_Controls_Breathing_Held;
         /// <summary>
-        /// Provides access to the underlying input action "Player_Controls/Objects_Interact".
+        /// Provides access to the underlying input action "Player_Controls/Item_Stored".
         /// </summary>
-        public InputAction @Objects_Interact => m_Wrapper.m_Player_Controls_Objects_Interact;
+        public InputAction @Item_Stored => m_Wrapper.m_Player_Controls_Item_Stored;
         /// <summary>
         /// Provides access to the underlying input action "Player_Controls/Sprint".
         /// </summary>
@@ -496,9 +496,9 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
             @Breathing_Held.started += instance.OnBreathing_Held;
             @Breathing_Held.performed += instance.OnBreathing_Held;
             @Breathing_Held.canceled += instance.OnBreathing_Held;
-            @Objects_Interact.started += instance.OnObjects_Interact;
-            @Objects_Interact.performed += instance.OnObjects_Interact;
-            @Objects_Interact.canceled += instance.OnObjects_Interact;
+            @Item_Stored.started += instance.OnItem_Stored;
+            @Item_Stored.performed += instance.OnItem_Stored;
+            @Item_Stored.canceled += instance.OnItem_Stored;
             @Sprint.started += instance.OnSprint;
             @Sprint.performed += instance.OnSprint;
             @Sprint.canceled += instance.OnSprint;
@@ -531,9 +531,9 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
             @Breathing_Held.started -= instance.OnBreathing_Held;
             @Breathing_Held.performed -= instance.OnBreathing_Held;
             @Breathing_Held.canceled -= instance.OnBreathing_Held;
-            @Objects_Interact.started -= instance.OnObjects_Interact;
-            @Objects_Interact.performed -= instance.OnObjects_Interact;
-            @Objects_Interact.canceled -= instance.OnObjects_Interact;
+            @Item_Stored.started -= instance.OnItem_Stored;
+            @Item_Stored.performed -= instance.OnItem_Stored;
+            @Item_Stored.canceled -= instance.OnItem_Stored;
             @Sprint.started -= instance.OnSprint;
             @Sprint.performed -= instance.OnSprint;
             @Sprint.canceled -= instance.OnSprint;
@@ -625,12 +625,12 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnBreathing_Held(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "Objects_Interact" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "Item_Stored" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnObjects_Interact(InputAction.CallbackContext context);
+        void OnItem_Stored(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "Sprint" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

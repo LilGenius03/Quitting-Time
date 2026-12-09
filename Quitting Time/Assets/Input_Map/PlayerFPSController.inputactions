@@ -47,7 +47,7 @@
                     "priority": 0
                 },
                 {
-                    "name": "Objects_Interact",
+                    "name": "Item_Stored",
                     "type": "Button",
                     "id": "b33ac25e-d040-412a-bdc9-de953fab5253",
                     "expectedControlType": "",
@@ -183,7 +183,7 @@
                     "interactions": "Press",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
-                    "action": "Objects_Interact",
+                    "action": "Item_Stored",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
