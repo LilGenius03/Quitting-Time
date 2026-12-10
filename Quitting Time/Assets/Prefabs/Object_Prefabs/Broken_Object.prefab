@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 1454188259683019437}
   - component: {fileID: 7037727259407417010}
   - component: {fileID: 5567347610785864800}
-  m_Layer: 9
+  m_Layer: 0
   m_Name: Broken_Object
   m_TagString: Untagged
   m_Icon: {fileID: 0}

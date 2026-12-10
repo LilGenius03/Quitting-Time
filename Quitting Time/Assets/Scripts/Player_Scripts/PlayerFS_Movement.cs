@@ -1,9 +1,11 @@
 ﻿using System.Diagnostics.Contracts;
 using System.Runtime.CompilerServices;
+using UnityEditor.Overlays;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.HID;
+using UnityEngine.ProBuilder.MeshOperations;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using static UnityEngine.InputSystem.InputAction;
@@ -11,10 +13,12 @@ using static UnityEngine.InputSystem.InputAction;
 
 public class PlayerFS_Movement : MonoBehaviour
 {
+    #region Settings/Variables
     public PlayerFPSController PlayerControls;
     public Rigidbody rb;
     public Collider playerCollider;
     private Vector3 MoveDirection = Vector3.zero;
+    public PickupController pickupController;
 
     [Header ("Standing Settings")]
     public int moveSpeed = 3;
@@ -77,8 +81,18 @@ public class PlayerFS_Movement : MonoBehaviour
     private bool isHidden;
 
     [Header("Inventory Settings")]
-    private bool InventoryOpen;
-    public int InventorySpace = 6;
+    private bool isInventoryOpen = false;
+    public GameObject Inventory_UI;
+    private Vector3 inventoryCanvasStartingPosition;
+
+    [Tooltip("Positive values make the camera look down.")]
+    public float InventoryPitch = 40f;
+    public float transitionSpeed = 10f;
+
+    private float returnCameraPitch;
+    private bool cameraTransitioning;
+
+    public bool IsInventoryOpen => isInventoryOpen;
 
     [Header("Bobbing Settings")]
     public float walkBobSpeed = 14f;
@@ -97,7 +111,6 @@ public class PlayerFS_Movement : MonoBehaviour
     private InputAction Crouch;
     private InputAction Breathing_Held;
     private InputAction Inventory;
-    private InputAction Objects_Interact;
 
     [Header("Breathing Vignette Settings")]
     public float maxVignetteIntensity = 0.85f;
@@ -110,8 +123,8 @@ public class PlayerFS_Movement : MonoBehaviour
     private float particleCooldown = 0.1f;
     private float cooldownTimer = 0f;
 
-
-
+    #endregion
+    #region Start/Awake
     private void Awake()
     {
       
@@ -132,9 +145,22 @@ public class PlayerFS_Movement : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         isHidden = false;
         isSprinting = false;
-        InventoryOpen = false;
         isCrouched = false;
         isProne = false;
+        
+        if (Inventory_UI != null)
+        {
+            Inventory_UI.SetActive(false);
+
+            inventoryCanvasStartingPosition = transform.InverseTransformPoint(Inventory_UI.transform.position);
+        }
+
+        else
+        {
+            Debug.LogError("Inventory UI is not assigned");
+        }
+
+        returnCameraPitch = verticalRotation;
 
         baseCameraY = standCameraY;
         playerCamera.localPosition = new Vector3(0f, baseCameraY, 0f);
@@ -154,7 +180,6 @@ public class PlayerFS_Movement : MonoBehaviour
         breathState = BreathState.Ready;
         previousBreathState = breathState;
 
-        // Initialize particles with Ready state settings
         if (breathParticle == null && breathOrigin != null)
         {
             breathParticle = breathOrigin.GetComponentInChildren<ParticleSystem>();
@@ -179,7 +204,8 @@ public class PlayerFS_Movement : MonoBehaviour
             Debug.LogError("Still can't find particle system!");
         }
     }
-
+    #endregion
+    #region Update
     // Update is called once per frame
     void Update()
     {
@@ -260,8 +286,27 @@ public class PlayerFS_Movement : MonoBehaviour
                 break;
         }
 
-        Vector2 lookInput = Look.ReadValue<Vector2>();
-        RotateCamera(lookInput);
+        
+
+        if (cameraTransitioning)
+        {
+            float targetPitch = isInventoryOpen ? InventoryPitch : returnCameraPitch;
+            verticalRotation = Mathf.LerpAngle(verticalRotation,targetPitch, transitionSpeed * Time.deltaTime);
+            playerCamera.localRotation = Quaternion.Euler(verticalRotation, 0f,0f);
+
+            if(Mathf.Abs(Mathf.DeltaAngle(verticalRotation, targetPitch)) < 0.1f)
+            {
+                verticalRotation = targetPitch;
+
+                playerCamera.localRotation = Quaternion.Euler(verticalRotation, 0f, 0f);
+                cameraTransitioning = false;
+            }
+        }
+        else if (!isInventoryOpen) 
+        {
+            Vector2 lookInput = Look.ReadValue<Vector2>();
+            RotateCamera(lookInput);
+        }
 
         bobOffset = Mathf.Lerp(bobOffset, (isSprinting ? SprintBobAmount : walkBobAmount) * Mathf.Sin(Time.time * (isSprinting ? SprintBobSpeed : walkBobSpeed)), Time.deltaTime);
 
@@ -326,6 +371,8 @@ public class PlayerFS_Movement : MonoBehaviour
         }
 
     }
+    #endregion
+    #region Physics_Update
     private void FixedUpdate()
     {
         float currentSpeed = GetSpeedForStance();
@@ -354,6 +401,8 @@ public class PlayerFS_Movement : MonoBehaviour
         float camY = baseCameraY + bobOffset;
         playerCamera.localPosition = new Vector3(playerCamera.localPosition.x, camY, playerCamera.localPosition.z);
     }
+    #endregion
+    #region Handle_Movement/Camera
 
     private void HandleMovement()
     {
@@ -376,7 +425,8 @@ public class PlayerFS_Movement : MonoBehaviour
         verticalRotation = Mathf.Clamp(verticalRotation, -maxLookAngle, maxLookAngle);
         playerCamera.localRotation = Quaternion.Euler(verticalRotation, 0f, 0f);
     }
-
+    #endregion
+    #region Enable/Disable Inputs
     private void OnEnable()
     {
         Move = PlayerControls.Player_Controls.Move;
@@ -400,6 +450,10 @@ public class PlayerFS_Movement : MonoBehaviour
         Breathing_Held.performed += OnBreathHeldPressed;
         Breathing_Held.canceled += OnBreathReleased;
 
+        Inventory = PlayerControls.Player_Controls.Inventory;
+        Inventory.Enable();
+        Inventory.performed += InventoryManagement;
+
     }
 
     private void OnDisable()
@@ -411,9 +465,12 @@ public class PlayerFS_Movement : MonoBehaviour
         Crouch.performed -= OnCrouchedPressed;
         Crouch.canceled -= OnCrouchReleased;
         Breathing_Held.Disable();
+        Inventory.Disable();
+        Inventory.performed -= InventoryManagement;
 
     }
-
+    #endregion
+    #region Sprinting
     private void Sprinting(InputAction.CallbackContext context)
     {
         if (!isSprinting)
@@ -423,6 +480,7 @@ public class PlayerFS_Movement : MonoBehaviour
             Debug.Log("Sprinting started");
         }
     }
+    
 
     private void StopSprinting()
     {
@@ -433,6 +491,8 @@ public class PlayerFS_Movement : MonoBehaviour
             Debug.Log("Sprinting stopped");
         }
     }
+    #endregion
+    #region Breathing_System
 
     private void OnBreathHeldPressed(InputAction.CallbackContext callbackContext)
     {
@@ -546,6 +606,8 @@ public class PlayerFS_Movement : MonoBehaviour
                 break;
         }
     }
+    #endregion
+    #region Crouch/Prone_System
 
     private void OnCrouchedPressed(InputAction.CallbackContext ctx)
     {
@@ -650,8 +712,73 @@ public class PlayerFS_Movement : MonoBehaviour
         Stance.Prone => proneRadius,
         _ => standRadius
     };
+    #endregion
 
-   
+    #region Inventory
+    private void InventoryManagement (InputAction.CallbackContext callback)
+    {
+        // Toggle inventory state.
+        bool openingInventory = !isInventoryOpen;
+
+        // Remember the current camera angle before looking down.
+        if (openingInventory)
+        {
+            returnCameraPitch = verticalRotation;
+        }
+
+        isInventoryOpen = openingInventory;
+
+        // Start camera transition.
+        cameraTransitioning = true;
+
+        if (isInventoryOpen)
+        {
+            //Automatically drop held object
+            if(pickupController != null)
+            {
+                pickupController.DropHeldObject();
+            }
+            
+            // Open Inventory
+            Inventory_UI.SetActive(true);
+
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+
+            Debug.Log("Inventory Open");
+        }
+        else
+        {
+            // Close Inventory
+            Inventory_UI.SetActive(false);
+
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+
+            Debug.Log("Inventory Closed");
+        }
+    }
+    #endregion
+    #region LateUpdate
+    private void LateUpdate()
+    {
+        if (Inventory_UI == null)
+        {
+            return;
+        }
+        // Start with the original Canvas position.
+        Vector3 canvasPosition = inventoryCanvasStartingPosition;
+
+        // Move the Canvas down when the player crouches or goes prone.
+        float heightDifference = baseCameraY - standCameraY;
+
+        canvasPosition.y += heightDifference;
+
+        // Convert the position back into world space.
+        Inventory_UI.transform.position = transform.TransformPoint(canvasPosition);
+    }
+    #endregion
+
 }
 
 

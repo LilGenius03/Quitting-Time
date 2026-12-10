@@ -90,6 +90,12 @@ public class PickupController : MonoBehaviour
 
     private void TryPickup()
     {
+        if (playerMovement.IsInventoryOpen)
+        {
+            Debug.Log("Cannot Pickup, Inventory is Open");
+            return;
+        }
+
         rayOrigin = playerCamera.transform.position;
         rayDirection = playerCamera.transform.forward;
 
@@ -162,6 +168,15 @@ public class PickupController : MonoBehaviour
         Debug.Log("Dropped: " + heldObjRB.name);
 
         heldObjRB = null;
+    }
+
+    public void DropHeldObject()
+    {
+        if(heldObjRB == null) return;
+
+        DropObject();
+
+        Debug.Log("Automatically drop when Inventory Open");
     }
 
     private void FixedUpdate()

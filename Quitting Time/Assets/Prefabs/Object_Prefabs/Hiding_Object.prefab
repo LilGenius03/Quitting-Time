@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 5951287380377561005}
   - component: {fileID: 4943654910178684882}
   - component: {fileID: 6263994362879065808}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Hiding_Object
   m_TagString: Untagged
   m_Icon: {fileID: 0}
