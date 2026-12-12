@@ -95,6 +95,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "Use_Item",
+                    "type": "Button",
+                    "id": "85113496-4956-465d-b1ff-22ce4cf4ca66",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -233,11 +243,22 @@
                 {
                     "name": "",
                     "id": "0069bf2c-046d-459d-b162-57204e0e4c68",
-                    "path": "<Keyboard>/e",
+                    "path": "<Keyboard>/q",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Add_To_Inventory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "fdc12d1f-fb4b-4538-a811-fb44c1909037",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Use_Item",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
