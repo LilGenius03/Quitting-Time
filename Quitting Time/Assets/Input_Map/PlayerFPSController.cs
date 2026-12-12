@@ -171,6 +171,16 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Add_To_Inventory"",
+                    ""type"": ""Button"",
+                    ""id"": ""37dea7c0-9b2b-432d-94ad-bc4c7fe4e971"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -303,6 +313,17 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": "";Keyboard&Mouse"",
                     ""action"": ""Inventory"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""0069bf2c-046d-459d-b162-57204e0e4c68"",
+                    ""path"": ""<Keyboard>/e"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Add_To_Inventory"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -853,6 +874,7 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
         m_Player_Controls_Sprint = m_Player_Controls.FindAction("Sprint", throwIfNotFound: true);
         m_Player_Controls_Physics_Interact = m_Player_Controls.FindAction("Physics_Interact", throwIfNotFound: true);
         m_Player_Controls_Inventory = m_Player_Controls.FindAction("Inventory", throwIfNotFound: true);
+        m_Player_Controls_Add_To_Inventory = m_Player_Controls.FindAction("Add_To_Inventory", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
         m_UI_Navigate = m_UI.FindAction("Navigate", throwIfNotFound: true);
@@ -954,6 +976,7 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_Controls_Sprint;
     private readonly InputAction m_Player_Controls_Physics_Interact;
     private readonly InputAction m_Player_Controls_Inventory;
+    private readonly InputAction m_Player_Controls_Add_To_Inventory;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player_Controls".
     /// </summary>
@@ -997,6 +1020,10 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player_Controls/Inventory".
         /// </summary>
         public InputAction @Inventory => m_Wrapper.m_Player_Controls_Inventory;
+        /// <summary>
+        /// Provides access to the underlying input action "Player_Controls/Add_To_Inventory".
+        /// </summary>
+        public InputAction @Add_To_Inventory => m_Wrapper.m_Player_Controls_Add_To_Inventory;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -1047,6 +1074,9 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
             @Inventory.started += instance.OnInventory;
             @Inventory.performed += instance.OnInventory;
             @Inventory.canceled += instance.OnInventory;
+            @Add_To_Inventory.started += instance.OnAdd_To_Inventory;
+            @Add_To_Inventory.performed += instance.OnAdd_To_Inventory;
+            @Add_To_Inventory.canceled += instance.OnAdd_To_Inventory;
         }
 
         /// <summary>
@@ -1082,6 +1112,9 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
             @Inventory.started -= instance.OnInventory;
             @Inventory.performed -= instance.OnInventory;
             @Inventory.canceled -= instance.OnInventory;
+            @Add_To_Inventory.started -= instance.OnAdd_To_Inventory;
+            @Add_To_Inventory.performed -= instance.OnAdd_To_Inventory;
+            @Add_To_Inventory.canceled -= instance.OnAdd_To_Inventory;
         }
 
         /// <summary>
@@ -1386,6 +1419,13 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnInventory(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Add_To_Inventory" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnAdd_To_Inventory(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI" which allows adding and removing callbacks.
