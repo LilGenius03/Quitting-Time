@@ -340,7 +340,7 @@ public partial class @PlayerFPSController: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""fdc12d1f-fb4b-4538-a811-fb44c1909037"",
-                    ""path"": ""<Keyboard>/q"",
+                    ""path"": ""<Keyboard>/e"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",

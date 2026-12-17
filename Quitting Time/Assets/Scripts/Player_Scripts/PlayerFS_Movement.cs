@@ -749,9 +749,18 @@ public class PlayerFS_Movement : MonoBehaviour
         }
         else
         {
-            // Close Inventory
+            // Close any currently displayed item options.
+            Inventory inventorySystem = GetComponent<Inventory>();
+
+            if (inventorySystem != null)
+            {
+                inventorySystem.HideAllSlotOptions();
+            }
+
+            // Hide the inventory Canvas.
             Inventory_UI.SetActive(false);
 
+            // Lock the cursor back to the game.
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
 

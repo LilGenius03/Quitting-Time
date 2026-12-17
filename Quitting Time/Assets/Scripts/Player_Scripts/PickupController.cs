@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -29,6 +28,19 @@ public class PickupController : MonoBehaviour
     private Vector3 rayOrigin;
     private Vector3 rayDirection;
     private bool rayHit;
+    public bool IsHoldingObject => heldObjRB != null; //True is the player is currently holding something.
+    public Transform HoldArea => holdArea; //Gives the inventory access to the physical hold positions.
+
+    public WorldItem HeldWorldItem
+    {
+        get
+        {
+            if (heldObjRB == null)
+            { return null; }
+
+            return heldObjRB.GetComponent<WorldItem>();
+        }
+    }
 
     private void Start()
     {
@@ -172,11 +184,52 @@ public class PickupController : MonoBehaviour
 
     public void DropHeldObject()
     {
-        if(heldObjRB == null) return;
-
         DropObject();
 
         Debug.Log("Automatically drop when Inventory Open");
+    }
+
+    public bool TryHoldObject(GameObject objectToHold)
+    {
+        // Don't equip another object if already holding one.
+        if (heldObjRB !=  null || objectToHold == null)
+        {
+            return false;
+        }
+        
+        // Get the Rigidbody from the spawned object.
+        Rigidbody rb = objectToHold.GetComponent<Rigidbody>();
+
+        if (rb == null)
+        {
+            Debug.LogError("Equipped object has no Rigidbody!");
+            return false;
+        }
+
+        // Reuse your existing pickup functionality.
+        PickupObject(rb);
+
+        return true;
+
+    }
+
+    public void DestroyHeldObjectForInventory()
+    {
+        if(heldObjRB == null)
+        {
+            return;
+        }
+
+        //Get the physical object currently being held.
+        GameObject objectToDestroy = heldObjRB.gameObject;
+
+        //clear the reference before destroying the object.
+        heldObjRB = null;
+
+        //Destroy the physcial version because it is now stored.
+        Destroy(objectToDestroy);
+
+        Debug.Log("Held object successfully stored!");
     }
 
     private void FixedUpdate()
