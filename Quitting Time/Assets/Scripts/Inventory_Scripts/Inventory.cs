@@ -70,12 +70,7 @@ public class Inventory : MonoBehaviour
         // Make sure all inventory slots have an instance.
         if (itemSlots == null || itemSlots.Length == 0)
         {
-            itemSlots = new InventorySlot[5];
-        }
-
-        for (int i = 0; i < itemSlots.Length; i++)
-        {
-            itemSlots[i] = new InventorySlot();
+            itemSlots = new InventorySlot[3];
         }
     }
 
@@ -111,7 +106,7 @@ public class Inventory : MonoBehaviour
         addToInventoryAction = actions.Add_To_Inventory;
         useItemAction = actions.Use_Item;
 
-        addToInventoryAction.performed += onAddtoInventory;
+        addToInventoryAction.performed += OnAddToInventory;
         useItemAction.performed += OnUseItem;
 
         addToInventoryAction.Enable();
@@ -125,7 +120,7 @@ public class Inventory : MonoBehaviour
         // Disconnect the input events when this component is destroyed.
         if (addToInventoryAction != null)
         {
-            addToInventoryAction.performed -= onAddtoInventory;
+            addToInventoryAction.performed -= OnAddToInventory;
             addToInventoryAction.Disable();
         }
 
@@ -138,61 +133,87 @@ public class Inventory : MonoBehaviour
         //Adding Items
     }
 
+
     public bool AddItem(ItemData item)
     {
-        //Don't accept an empty or invalid item.
-
+        // Reject invalid items.
         if (item == null)
         {
             Debug.LogWarning("Cannot add an item without ItemData!");
             return false;
         }
 
-        //Every item must have at least one allowed per slot.
+        // Get the maximum number allowed in one slot.
         int maximumStack = Mathf.Max(1, item.maxAmount);
 
-        
-        //First look for an existing stack of this exact item.
+
+        // FIRST: Look for an existing stack with available space.
         for (int i = 0; i < itemSlots.Length; i++)
         {
-            InventorySlot slot = itemSlots[i];
-
-            // Only stack items that use the same ItemData asset.
-            if (slot.item == item && slot.count < maximumStack)
+            if (itemSlots[i].item == item &&
+                itemSlots[i].count < maximumStack)
             {
+                // Get the slot from the array.
+                InventorySlot slot = itemSlots[i];
+
+                // Increase its item count.
                 slot.count++;
 
-                Debug.Log( "Added " + item.itemName + " to existing stack. Amount: " + slot.count);
+                // IMPORTANT: Write the modified slot BACK into the array.
+                itemSlots[i] = slot;
+
+                Debug.Log(
+                    "Added " + item.itemName +
+                    " to existing stack. Amount: " + slot.count
+                );
 
                 RefreshUI();
+
                 return true;
             }
         }
+
 
         // SECOND: Find an empty slot.
         for (int i = 0; i < itemSlots.Length; i++)
         {
-            InventorySlot slot = itemSlots[i];
-
-            if (slot.item == null || slot.count <= 0)
+            if (itemSlots[i].item == null || itemSlots[i].count <= 0)
             {
-                // Place the new item into this slot.
+                // Get the empty slot.
+                InventorySlot slot = itemSlots[i];
+
+                // Assign the new item.
                 slot.item = item;
+
+                // Start the stack at one.
                 slot.count = 1;
+
+                // Store its description.
                 slot.Description = item.itemName;
 
-                Debug.Log("Added " + item.itemName + " to inventory slot " + (i + 1));
+                // IMPORTANT: Save the modified slot back into the array.
+                itemSlots[i] = slot;
+
+                Debug.Log(
+                    "Successfully added " + item.itemName +
+                    " to slot " + (i + 1)
+                );
 
                 RefreshUI();
+
                 return true;
             }
         }
 
-        // THIRD: No space is available.
-        Debug.LogWarning("INVENTORY FULL! Cannot add " + item.itemName);
+
+        // THIRD: No available slots.
+        Debug.LogWarning(
+            "INVENTORY FULL! Cannot add " + item.itemName
+        );
 
         return false;
     }
+
 
     // Collecting Items with Q
 
@@ -477,24 +498,34 @@ public class Inventory : MonoBehaviour
         Debug.Log("Dropped: " + data.itemName);
     }
 
+
     private void RemoveOneFromSlot(int index)
     {
+        // Make sure the requested slot exists.
+        if (index < 0 || index >= itemSlots.Length)
+            return;
+
+        // Get a copy of the selected slot.
         InventorySlot slot = itemSlots[index];
 
-        //Remove just one item from the stack
+        // Remove one item from the stack.
         slot.count--;
 
-        //If the stack reaches zero, empty the slot.
-        if(slot.count <= 0 )
+        // If the stack is empty, clear the slot.
+        if (slot.count <= 0)
         {
             slot.item = null;
             slot.count = 0;
             slot.Description = "";
         }
 
-        //Update the UI after modifying the inventory
+        // IMPORTANT: Save the modified slot back into the array.
+        itemSlots[index] = slot;
+
+        // Update the visible inventory.
         RefreshUI();
     }
+
 
     //Update the inventory UI
 

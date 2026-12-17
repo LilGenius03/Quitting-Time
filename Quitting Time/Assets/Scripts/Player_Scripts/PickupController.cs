@@ -31,6 +31,12 @@ public class PickupController : MonoBehaviour
     public bool IsHoldingObject => heldObjRB != null; //True is the player is currently holding something.
     public Transform HoldArea => holdArea; //Gives the inventory access to the physical hold positions.
 
+    // Stores the Breakable_Objects component on the held item.
+    private Breakable_Objects heldBreakable;
+
+    // Remembers whether the breaking script was originally enabled.
+    private bool heldBreakableWasEnabled;
+
     public WorldItem HeldWorldItem
     {
         get
@@ -139,12 +145,7 @@ public class PickupController : MonoBehaviour
         }
 
   
-        Debug.DrawRay(
-            rayOrigin,
-            rayDirection * pickupRange,
-            rayHit ? Color.green : Color.red,
-            3f
-        );
+        Debug.DrawRay(rayOrigin, rayDirection * pickupRange, rayHit ? Color.green : Color.red,3f);
     }
 
     private void PickupObject(Rigidbody rb)
@@ -163,7 +164,28 @@ public class PickupController : MonoBehaviour
         rb.angularDamping = 10f;
         rb.constraints = RigidbodyConstraints.FreezeRotation;
 
-        Debug.Log("Picked up: " + rb.name);
+        // Find the breakable script on this object or its children.
+         heldBreakable = rb.GetComponent<Breakable_Objects>();
+
+         if (heldBreakable == null)
+         {
+            heldBreakable = rb.GetComponentInParent<Breakable_Objects>();
+         }
+
+         if (heldBreakable == null)
+         {
+           heldBreakable = rb.GetComponentInChildren<Breakable_Objects>();
+         }
+
+         // Temporarily disable breaking while the object is held.
+         if (heldBreakable != null)
+         {
+            heldBreakableWasEnabled = heldBreakable.enabled;
+
+            heldBreakable.enabled = false;
+
+            Debug.Log("Breakable functionality disabled while holding item.");
+         }
     }
 
     private void DropObject()

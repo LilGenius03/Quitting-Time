@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fbb987e6ff2cfa34ea3aa70bcec8ee75, type: 3}
   m_Name: Key_1
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: Key_1_Test
+  itemName: Key_Item_One_Test
   Icon: {fileID: 567273014591336100, guid: 61166deb6e6643b448f6509305b2ce35, type: 3}
   type: 0
   maxAmount: 1
-  worldPrefab: {fileID: 0}
+  worldPrefab: {fileID: 5672460369065897327, guid: 8d27426f744280f45a63790b278ee007, type: 3}
   BreakablePrefab: {fileID: 0}
   isUseable: 1

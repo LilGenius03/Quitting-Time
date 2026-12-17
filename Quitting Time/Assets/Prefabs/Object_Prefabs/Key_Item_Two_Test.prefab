@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 7006821283909965822}
   - component: {fileID: 3644846671369732125}
   - component: {fileID: 838066601613568463}
-  m_Layer: 9
+  m_Layer: 11
   m_Name: Key_Item_Two_Test
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -29,7 +29,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5135454679659848195}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0.6638899, y: 0.38278002, z: 0.8319502}
   m_LocalScale: {x: 0.34, y: 0.34, z: 0.34}
   m_ConstrainProportionsScale: 0

@@ -16,4 +16,6 @@ MonoBehaviour:
   Icon: {fileID: 5262760719296590523, guid: 6059485f7fb4de649874dde117637e01, type: 3}
   type: 0
   maxAmount: 1
+  worldPrefab: {fileID: 5135454679659848195, guid: dea079ade83ab29479c9fd4153469380, type: 3}
   BreakablePrefab: {fileID: 0}
+  isUseable: 1

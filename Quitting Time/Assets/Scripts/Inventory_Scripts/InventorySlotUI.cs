@@ -80,7 +80,7 @@ public class InventorySlotUI : MonoBehaviour
         //Empty slots cannot be selected.
         if(slotButton != null)
         {
-            slotButton.interactable = hasItem;
+            slotButton.interactable = true;
         }
 
         //Hide options if this slot becomes empty.
@@ -119,9 +119,15 @@ public class InventorySlotUI : MonoBehaviour
     // Called when Drop is clicked.
     private void OnDropClicked()
     {
+        Debug.Log("DROP BUTTON PRESSED - Slot: " + slotIndex);
+
         if (inventory != null)
         {
             inventory.DropFromSlot(slotIndex);
+        }
+        else
+        {
+            Debug.LogError("Inventory reference is missing!");
         }
     }
 
