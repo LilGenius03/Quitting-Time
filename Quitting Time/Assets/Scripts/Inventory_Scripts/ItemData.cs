@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public enum ItemType { Key, boxes, Barcode_Scanner, Breakable, Letter, Cash }
-[CreateAssetMenu(menuName = "Inventory/Item", fileName = "New Item")]
+[CreateAssetMenu(menuName = "Inventory/ShopItem", fileName = "StoreItem")]
 public class ItemData : ScriptableObject
 {
     public string itemName; //Display name
