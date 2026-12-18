@@ -96,10 +96,19 @@ public class PickupController : MonoBehaviour
 
     private void OnInteractPressed(InputAction.CallbackContext context)
     {
+        // Prevent any left click physics interaction while inventory is open.
+        if (playerMovement != null && playerMovement.IsInventoryOpen)
+        {
+            Debug.Log("Physics interaction disabled while inventory is open.");
+            return;
+        }
+
+        //Player isn't holding anything, try to pick something up
         if (heldObjRB == null)
         {
             TryPickup();
         }
+       //Otherwise, drop the currently held object.
         else
         {
             DropObject();

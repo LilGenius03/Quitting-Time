@@ -15,11 +15,9 @@ public struct InventorySlot
 public class Inventory : MonoBehaviour
 {
     [Header ("Inventory slots")]
-    public InventorySlot[] itemSlots = new InventorySlot[5];
-    //Five physical Inventory slots. This can be changed.
+    public InventorySlot[] itemSlots = new InventorySlot[5];   //Five physical Inventory slots. This can be changed.
 
-    public InventorySlotUI[] slotUIs = new InventorySlotUI[5];
-    //The UI component belonging to each inventory slot.
+    public InventorySlotUI[] slotUIs = new InventorySlotUI[5]; //The UI component belonging to each inventory slot.
 
     [Header("Player References")]
     public PlayerFS_Movement playerMovement;
@@ -27,18 +25,17 @@ public class Inventory : MonoBehaviour
     public Camera playerCamera;
 
     [Header("World Item Collection")]
-    public float addItemRange = 5f;
-    //Maximum distance at which Q can collect an item.
+    public float addItemRange = 5f;     //Maximum distance at which Q can collect an item.
 
-    public LayerMask collectibleLayers = ~0;
-    //Layers that the inventory raycast is allowed to hit.
+    public LayerMask collectibleLayers = ~0;    //Layers that the inventory raycast is allowed to hit.
 
-    //Input actions from generated Input Action class
-    private InputAction addToInventoryAction;
+    private InputAction addToInventoryAction;  //Input actions from generated Input Action class
     private InputAction useItemAction;
 
-    //Tracks which inventory slot currently has its options open
-    private int openOptionsSlot = -1;
+    private int openOptionsSlot = -1;    //Tracks which inventory slot currently has its options open
+
+    [Header("Inventory Quality of life")]
+    public bool autoStoreHeldItemWhenInventoryOpen = true;
 
     private void Awake()
     {
@@ -444,9 +441,48 @@ public class Inventory : MonoBehaviour
         //Only remove the item after it has been successfully equipped
         RemoveOneFromSlot(index);
 
-        HideAllSlotOptions();
+        //HideAllSlotOptions();
 
         Debug.Log("Equipped: " + data.itemName);
+    }
+
+    public void TryAutoStoreHeldItem()
+    {
+        //Check whether the quality of life feature is enabled
+        if (!autoStoreHeldItemWhenInventoryOpen)
+        {
+            return;
+        }
+
+        //Make sure the player is holding something.
+        if(pickupController == null || !pickupController.IsHoldingObject)
+        {
+            return;
+        }
+
+        //Get the item currently being held.
+        WorldItem helditem = pickupController.HeldWorldItem;
+
+        //Only store objects that have valid inventory data.
+        if(helditem == null || helditem.Data == null)
+        {
+            Debug.Log("Held object cannot be automatically stored");
+            return;
+        }
+
+        //Attempt to add the held item to the inventory
+        if(AddItem(helditem.Data))
+        {
+            //Only destroy the physcial object if storage succeeded
+            pickupController.DestroyHeldObjectForInventory();
+            Debug.Log("Automatially stored: " +  helditem.Data.itemName);
+        }
+
+        else
+        {
+            //If the inventory is full, leave the object held.
+            Debug.Log("Inventory full. Could not automatically store item.");
+        }
     }
 
     //Dropping an item from the inventory

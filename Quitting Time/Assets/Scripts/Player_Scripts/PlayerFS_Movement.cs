@@ -733,12 +733,28 @@ public class PlayerFS_Movement : MonoBehaviour
 
         if (isInventoryOpen)
         {
-            //Automatically drop held object
-            if(pickupController != null)
+
+            if (pickupController != null && pickupController.IsHoldingObject)
             {
-                pickupController.DropHeldObject();
+                // Find the Inventory component on the Player.
+                Inventory inventorySystem = GetComponent<Inventory>();
+
+                // attempt to store the held object.
+                if (inventorySystem != null)
+                {
+                    inventorySystem.TryAutoStoreHeldItem();
+                }
+
+                // Only drop the object if it wasn't successfully stored.
+                // If storage succeeded, the PickupController will no longer
+                // be holding an object.
+                if (pickupController.IsHoldingObject)
+                {
+                    pickupController.DropHeldObject();
+                }
             }
-            
+
+
             // Open Inventory
             Inventory_UI.SetActive(true);
 

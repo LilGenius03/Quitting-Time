@@ -47,7 +47,7 @@ public class InventorySlotUI : MonoBehaviour
 
         if(dropButton != null)
         {
-            equipButton.onClick.AddListener(OnDropClicked);
+            dropButton.onClick.AddListener(OnDropClicked);
         }
 
         //Hide Options when game starts
