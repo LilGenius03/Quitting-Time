@@ -1,10 +1,10 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using UnityEngine.Rendering;
-using System.Runtime.CompilerServices;
+using UnityEngine.EventSystems;
+using NUnit.Framework.Constraints;
 
-public class InventorySlotUI : MonoBehaviour
+public class InventorySlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [Header("Slot UI References")]
     public Button slotButton;
@@ -16,6 +16,18 @@ public class InventorySlotUI : MonoBehaviour
     public GameObject optionsPanel; //The panel containing the equipe and drop buttons
     public Button equipButton;
     public Button dropButton;
+
+    [Header("Hover Animation")]
+    public RectTransform hoverVisual;
+    public float hoverHeight = 12f; //how far the button moves upwards
+    public float hoverLerpSpeed = 12f; //How quickly the button moves between positions
+
+    private Vector2 StartingVisualPosition; //Stores the orignal position of the visual child
+    private bool isHovered; //True when mouse is over slot.
+    private bool isSelected; //True while item's options are open.
+
+
+
 
     private Inventory inventory; //The inventory manager that owns this slot.
 
@@ -33,10 +45,33 @@ public class InventorySlotUI : MonoBehaviour
         {
             slotButton = GetComponent<Button>();
         }
+
         
         //Tells unity what should happen when each button is clicked
         if (slotButton  != null)
         {
+
+            // Find the Visual child.
+            if (hoverVisual == null)
+            {
+                Transform visual = transform.Find("Visual");
+
+                if (visual != null)
+                {
+                    hoverVisual = visual.GetComponent<RectTransform>();
+                }
+            }
+
+            // Remember its original position.
+            if (hoverVisual != null)
+            {
+                StartingVisualPosition = hoverVisual.anchoredPosition;
+            }
+            else
+            {
+                Debug.LogError("Visual child is missing!");
+            }
+            //Register the main slot click.
             slotButton.onClick.AddListener(OnSlotClicked);
         }
 
@@ -52,6 +87,39 @@ public class InventorySlotUI : MonoBehaviour
 
         //Hide Options when game starts
         SetOptionsVisible(false);
+    }
+
+    private void Update()
+    {
+        if (hoverVisual == null)
+        { return; }
+
+        // Move upwards when hovered, unless selected.
+        float targetOffset = (isHovered && !isSelected) ? hoverHeight: 0f;
+
+        // Calculate the position relative to its starting position.
+        Vector3 targetPosition = StartingVisualPosition + Vector2.up * targetOffset;
+
+        // Smoothly animate towards the target.
+        hoverVisual.anchoredPosition = Vector2.Lerp(hoverVisual.anchoredPosition,targetPosition,hoverLerpSpeed * Time.unscaledDeltaTime);
+    }
+
+    //Called automatically when the mouse enters the slot
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        isHovered = true;
+    }
+
+    //Called automatically when the mouse leaves the slot
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        isHovered = false;
+    }
+    
+    //Called by inventory when the slot is selected or deselected.
+    public void SetSelected(bool selected)
+    {
+        isSelected = selected;
     }
 
     public void DisplayItem(ItemData item, int count)
@@ -87,6 +155,7 @@ public class InventorySlotUI : MonoBehaviour
         if(!hasItem)
         {
             SetOptionsVisible(false);
+            SetSelected(false);
         }
     }
 

@@ -3312,6 +3312,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3961682883597509887, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3961682883597509887, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3961682883597509887, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3961682883597509887, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4246806671367148572, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
       propertyPath: m_Name
       value: Breakable_Test (2)
@@ -3326,12 +3342,28 @@ PrefabInstance:
       objectReference: {fileID: 1585255567}
     - target: {fileID: 6656018488348064751, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
       propertyPath: m_VersionIndex
-      value: 69
+      value: 396
       objectReference: {fileID: 0}
     - target: {fileID: 6992560766473897165, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
       propertyPath: m_Mesh
       value: 
       objectReference: {fileID: 1585255567}
+    - target: {fileID: 7358562784509548234, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7358562784509548234, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7358562784509548234, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7358562784509548234, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3839,6 +3871,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3961682883597509887, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3961682883597509887, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3961682883597509887, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3961682883597509887, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4246806671367148572, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
       propertyPath: m_Name
       value: Breakable_Test (1)
@@ -3853,12 +3901,28 @@ PrefabInstance:
       objectReference: {fileID: 101353588}
     - target: {fileID: 6656018488348064751, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
       propertyPath: m_VersionIndex
-      value: 69
+      value: 396
       objectReference: {fileID: 0}
     - target: {fileID: 6992560766473897165, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
       propertyPath: m_Mesh
       value: 
       objectReference: {fileID: 101353588}
+    - target: {fileID: 7358562784509548234, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7358562784509548234, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7358562784509548234, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7358562784509548234, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6143,7 +6207,7 @@ PrefabInstance:
       objectReference: {fileID: 79972457}
     - target: {fileID: 6656018488348064751, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
       propertyPath: m_VersionIndex
-      value: 69
+      value: 399
       objectReference: {fileID: 0}
     - target: {fileID: 6992560766473897165, guid: e3a7ede271c94634fafe93a804639aca, type: 3}
       propertyPath: m_Mesh

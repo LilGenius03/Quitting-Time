@@ -352,6 +352,10 @@ public class Inventory : MonoBehaviour
         if (slotUIs[index] != null)
         {
             slotUIs[index].SetOptionsVisible(true);
+
+            //Tells the UI that this slot is selected
+            slotUIs[index].SetSelected(true);
+
             openOptionsSlot = index;
         }
     }
@@ -364,6 +368,9 @@ public class Inventory : MonoBehaviour
             if (slotUIs[i] != null)
             {
                 slotUIs[i].SetOptionsVisible(false);
+
+                //Allow the hover animation to play again
+                slotUIs[i ].SetSelected(false);
             }
         }
 
