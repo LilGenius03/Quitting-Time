@@ -143,7 +143,7 @@ MonoBehaviour:
   equipButton: {fileID: 1174801695402516762}
   dropButton: {fileID: 2762365383931192869}
   hoverVisual: {fileID: 4626476839409307138}
-  hoverHeight: 12
+  hoverHeight: -12
   hoverLerpSpeed: 12
 --- !u!1 &329031658396063278
 GameObject:

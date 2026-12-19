@@ -98,10 +98,10 @@ public class InventorySlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExit
         float targetOffset = (isHovered && !isSelected) ? hoverHeight: 0f;
 
         // Calculate the position relative to its starting position.
-        Vector3 targetPosition = StartingVisualPosition + Vector2.up * targetOffset;
+        Vector3 targetPosition = (Vector3)StartingVisualPosition + Vector3.forward * targetOffset;
 
         // Smoothly animate towards the target.
-        hoverVisual.anchoredPosition = Vector2.Lerp(hoverVisual.anchoredPosition,targetPosition,hoverLerpSpeed * Time.unscaledDeltaTime);
+        hoverVisual.localPosition = Vector3.Lerp(hoverVisual.localPosition,targetPosition,hoverLerpSpeed * Time.unscaledDeltaTime);
     }
 
     //Called automatically when the mouse enters the slot
