@@ -19,7 +19,7 @@ public class InventorySlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     [Header("Hover Animation")]
     public RectTransform hoverVisual;
-    public float hoverHeight = 12f; //how far the button moves upwards
+    public float hoverHeight = -12f; //how far the button moves upwards. Keep minus numbers as I had to change it to a vector3 
     public float hoverLerpSpeed = 12f; //How quickly the button moves between positions
 
     private Vector2 StartingVisualPosition; //Stores the orignal position of the visual child
