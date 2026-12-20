@@ -112,9 +112,12 @@ public class PlayerFS_Movement : MonoBehaviour
     private InputAction Breathing_Held;
     private InputAction Inventory;
 
-    [Header("Breathing Vignette Settings")]
+    [Header("Breathing Post Processing Effects Settings")]
     public float maxVignetteIntensity = 0.85f;
     private Vignette vignette;
+    private ColorAdjustments colorAdjustments;
+    public float LowestContrastValue = -95f;
+    public float LowestSaturationValue = -100f;
 
     [Header("Breath Particle Settings")]
     public Transform breathOrigin; 
@@ -171,8 +174,8 @@ public class PlayerFS_Movement : MonoBehaviour
         {
             if (vol.isGlobal && vol.profile != null)
             {
-                bool found = vol.profile.TryGet<Vignette>(out vignette);
-                Debug.Log("Vignette found: " + found);
+                bool found = vol.profile.TryGet<Vignette>(out vignette) && vol.profile.TryGet<ColorAdjustments>(out colorAdjustments);
+                Debug.Log("Breathing effects " + found);
                 break;
             }
         }
@@ -235,15 +238,32 @@ public class PlayerFS_Movement : MonoBehaviour
        switch (breathState)
         {
             case BreathState.Holding:
-               
-                float breathFraction = breathHoldTimer / breathHoldTime;
-                float intensity = Mathf.Lerp(maxVignetteIntensity, 0f, 1f - breathFraction);
 
-                if (vignette != null)
+                float breathFraction = breathHoldTimer / breathHoldTime;
+
+                //Goes from 0 to 1 as teh breath timer goes down
+                float breathProgress = 1f - breathFraction;
+
+                float Vignetteintensity = Mathf.Lerp(0f, maxVignetteIntensity, breathProgress);
+                float ContrastIntensity = Mathf.Lerp(0f, LowestContrastValue, breathProgress);
+                float Desaturation = Mathf.Lerp(0f, LowestSaturationValue, breathProgress);
+                
+                // Gradually darken the screen.
+                Color ColourFilterIntensity = Color.Lerp(Color.white, Color.black, breathProgress);
+
+
+                if (vignette != null && colorAdjustments != null)
                 {
-                    vignette.intensity.value = intensity;
-                    Debug.Log("Holding - Intensity: " + intensity + " Timer: " + breathHoldTimer);
+                    vignette.intensity.value = Vignetteintensity;
+                    colorAdjustments.contrast.value = ContrastIntensity;
+                    colorAdjustments.colorFilter.value = ColourFilterIntensity;
+                    colorAdjustments.saturation.value = Desaturation;
+
+                    //Debug.Log("Holding - Intensity: " + Vignetteintensity + " Timer: " + breathHoldTimer);
+                    Debug.Log("Holding - contrast: " + ContrastIntensity + " Timer: " + breathHoldTimer);
+                    Debug.Log("Holding - saturation value: " + Desaturation + " Timer: " + breathHoldTimer);
                 }
+
 
                 
                 breathHoldTimer -= Time.deltaTime;
@@ -263,11 +283,17 @@ public class PlayerFS_Movement : MonoBehaviour
                 breathRecoveryTimer -= Time.deltaTime;
                 breathRecoveryTimer = Mathf.Max(0f, breathRecoveryTimer);
                 float recoveryFraction = breathRecoveryTimer / breathRecoveryTime;
-                float recoveryIntensity = maxVignetteIntensity * recoveryFraction;
+                float VignetterecoveryIntensity = maxVignetteIntensity * recoveryFraction;
+                float ConstrastrecoveryIntensity = LowestContrastValue * recoveryFraction;
+                float SaturationrecoveryIntensity = LowestSaturationValue * recoveryFraction;
+                Color ColourFilterRecovery = Color.Lerp(Color.white, Color.black, recoveryFraction);
 
-                if (vignette != null)
+                if (vignette != null && colorAdjustments != null)
                 {
-                    vignette.intensity.value = recoveryIntensity;
+                    vignette.intensity.value = VignetterecoveryIntensity;
+                    colorAdjustments.contrast.value = ConstrastrecoveryIntensity;
+                    colorAdjustments.colorFilter.value = ColourFilterRecovery;
+                    colorAdjustments.saturation.value = SaturationrecoveryIntensity;
                 }
 
                 if (breathRecoveryTimer <= 0f)
@@ -278,12 +304,22 @@ public class PlayerFS_Movement : MonoBehaviour
                     if (vignette != null)
                     {
                         vignette.intensity.value = 0f;
+                        colorAdjustments.saturation.value = 0f;
+                        colorAdjustments.contrast.value = 0f;
                     }
                 }
                 break;
 
-            case BreathState.Ready:               
-                break;
+            case BreathState.Ready:
+                //Reset Post Processing Values
+                if (vignette != null && colorAdjustments != null)
+                {
+                    vignette.intensity.value = 0f;
+                    colorAdjustments.contrast.value = 0f;
+                    colorAdjustments.saturation.value = 0f;
+                    colorAdjustments.colorFilter.value = Color.white;
+                }
+                    break;
         }
 
         
@@ -346,9 +382,7 @@ public class PlayerFS_Movement : MonoBehaviour
 
             capsule.height = Mathf.Lerp(fromHeight, toHeight, t);
             capsule.center = new Vector3(0f, Mathf.Lerp(fromCenter, toCenter, t), 0f);
-            playerCamera.localPosition = new Vector3(playerCamera.localPosition.x,
-                baseCameraY = Mathf.Lerp(fromCamY, toCamY, t),
-                playerCamera.localPosition.z);
+            playerCamera.localPosition = new Vector3(playerCamera.localPosition.x,baseCameraY = Mathf.Lerp(fromCamY, toCamY, t),playerCamera.localPosition.z);
 
             float fromRadius = GetRadiusForStance(currentStance);
             float toRadius = GetRadiusForStance(targetStance);

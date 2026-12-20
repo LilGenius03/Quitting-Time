@@ -12,11 +12,21 @@ public class PickupController : MonoBehaviour
     private InputAction interactAction;
 
     private Rigidbody heldObjRB;
+    private Inventory inventory;
 
     [Header("Pickup Settings")]
     public float pickupRange = 5f;
     public float holdDistance = 2f;
     public float moveSpeed = 15f;
+    public float SphereCastRadius = 0.25f; //Grab radius
+    public GameObject PickupOptionsUI;
+
+
+    //Reticle for visuals
+    [Header("Reticle Settings")]
+    public GameObject Default_Reticle;
+    public GameObject Hovering_Reticle;
+    public GameObject Holding_Reticle;
 
 
     private bool originalGravity;
@@ -50,6 +60,9 @@ public class PickupController : MonoBehaviour
 
     private void Start()
     {
+
+        inventory = GetComponent<Inventory>();
+
         if (playerMovement == null)
         {
             Debug.LogError("Player Movement is missing!");
@@ -129,7 +142,7 @@ public class PickupController : MonoBehaviour
         RaycastHit hit;
 
 
-        if (Physics.Raycast(rayOrigin, rayDirection, out hit, pickupRange, targetLayers))
+        if (Physics.SphereCast(rayOrigin,SphereCastRadius, rayDirection, out hit, pickupRange, targetLayers))
         {
             rayHit = true;
 
@@ -160,7 +173,6 @@ public class PickupController : MonoBehaviour
     private void PickupObject(Rigidbody rb)
     {
         heldObjRB = rb;
-
 
         originalGravity = rb.useGravity;
         originalLinearDamping = rb.linearDamping;
@@ -201,7 +213,6 @@ public class PickupController : MonoBehaviour
     {
         if (heldObjRB == null)
             return;
-
 
         heldObjRB.useGravity = originalGravity;
         heldObjRB.linearDamping = originalLinearDamping;
@@ -262,20 +273,103 @@ public class PickupController : MonoBehaviour
 
         Debug.Log("Held object successfully stored!");
     }
+    //Controls which reticle is currently visible.
+    private void UpdateReticle()
+    {
+        //Hide all when inventroy is open
+        if(playerMovement !=  null && playerMovement.IsInventoryOpen)
+        {
+            SetReticle(false, false, false);
+            return;
+        }
+
+        //show the holding reticle when carrying an object.
+        if(heldObjRB != null)
+        {
+            SetReticle(false, false, true);
+            return;
+        }
+
+        //Check whether the player is hovering over an item
+        bool isHovering = IsLookingAtInteractable();
+
+        if(isHovering)
+        {
+            SetReticle(false, true, false);
+        }
+        else
+        {
+            SetReticle(true, false, false);
+        }
+    }
+
+    //check for objects that can be picked up or collected
+    private bool IsLookingAtInteractable()
+    {
+        if (playerCamera == null)
+        {
+            return false;
+        }
+
+        Vector3 origin = playerCamera.transform.position;
+        Vector3 direction = playerCamera.transform.forward;
+
+        RaycastHit hit;
+
+        // Check for physically pickable objects.
+        if (Physics.SphereCast(origin,SphereCastRadius,direction,out hit,pickupRange,targetLayers))
+        {
+            Rigidbody rb = hit.collider.GetComponentInParent<Rigidbody>();
+
+            if (rb != null)
+            {
+                return true;
+            }
+        }
+
+        // Check for objects that can be collected directly into the inventory.
+        if (inventory != null)
+        {
+            if (Physics.SphereCast(origin,inventory.SphereCastRadius,direction,out hit,inventory.addItemRange,inventory.collectibleLayers,QueryTriggerInteraction.Ignore))
+            {
+                WorldItem worldItem = hit.collider.GetComponentInParent<WorldItem>();
+
+                if (worldItem != null && worldItem.Data != null)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    //Activates the requested reticle and disbales the other two.
+    private void SetReticle(bool showDefault, bool showHover, bool showHolding)
+    {
+        if(Default_Reticle != null)
+        {
+            Default_Reticle.SetActive(showDefault);
+        }
+
+        if (Hovering_Reticle != null && PickupOptionsUI != null)
+        {
+            Hovering_Reticle.SetActive(showHover);
+            PickupOptionsUI.SetActive(showHover);
+        }
+
+        if(Holding_Reticle != null)
+        {
+            Holding_Reticle.SetActive(showHolding);
+        }
+    }
 
     private void FixedUpdate()
     {
         if (heldObjRB != null)
         {
- 
             Vector3 targetPosition = holdArea.position;
-
-            Vector3 newPosition = Vector3.Lerp(
-                heldObjRB.position,
-                targetPosition,
-                moveSpeed * Time.fixedDeltaTime
-            );
-
+            Vector3 newPosition = Vector3.Lerp(heldObjRB.position,targetPosition,moveSpeed * Time.fixedDeltaTime);
             heldObjRB.MovePosition(newPosition);
         }
     }
@@ -285,10 +379,10 @@ public class PickupController : MonoBehaviour
         if (holdArea != null && playerCamera != null)
         {
 
-            holdArea.position =
-                playerCamera.transform.position +
-                playerCamera.transform.forward * holdDistance;
+            holdArea.position = playerCamera.transform.position + playerCamera.transform.forward * holdDistance;
         }
+
+       UpdateReticle();
     }
 }
 

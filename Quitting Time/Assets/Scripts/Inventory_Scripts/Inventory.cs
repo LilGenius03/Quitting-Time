@@ -28,6 +28,7 @@ public class Inventory : MonoBehaviour
     public float addItemRange = 5f;     //Maximum distance at which Q can collect an item.
 
     public LayerMask collectibleLayers = ~0;    //Layers that the inventory raycast is allowed to hit.
+    public float SphereCastRadius = 0.1f;
 
     private InputAction addToInventoryAction;  //Input actions from generated Input Action class
     private InputAction useItemAction;
@@ -147,8 +148,7 @@ public class Inventory : MonoBehaviour
         // FIRST: Look for an existing stack with available space.
         for (int i = 0; i < itemSlots.Length; i++)
         {
-            if (itemSlots[i].item == item &&
-                itemSlots[i].count < maximumStack)
+            if (itemSlots[i].item == item && itemSlots[i].count < maximumStack)
             {
                 // Get the slot from the array.
                 InventorySlot slot = itemSlots[i];
@@ -248,14 +248,11 @@ public class Inventory : MonoBehaviour
         if (playerCamera == null)
             return;
 
-        Ray ray = new Ray(
-            playerCamera.transform.position,
-            playerCamera.transform.forward
-        );
+        Ray ray = new Ray(playerCamera.transform.position,playerCamera.transform.forward);
 
         RaycastHit hit;
 
-        if (Physics.Raycast(ray, out hit,addItemRange,collectibleLayers,QueryTriggerInteraction.Ignore))
+        if (Physics.SphereCast(ray, SphereCastRadius, out hit, addItemRange,collectibleLayers,QueryTriggerInteraction.Ignore))
         {
             // Search the hit object and its parents for WorldItem.
             WorldItem worldItem = hit.collider.GetComponentInParent<WorldItem>();
