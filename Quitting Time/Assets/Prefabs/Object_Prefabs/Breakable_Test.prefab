@@ -1359,7 +1359,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 402
+  m_VersionIndex: 423
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -1417,7 +1417,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
+  - {fileID: 2100000, guid: a0dbf3773ad38114d9a2ad3b358ab372, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1512,7 +1512,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   BrokenObject: {fileID: 6403910356282041727, guid: bfd34414f40e59a4e96bf8da7277efc4, type: 3}
-  BrokenSound: {fileID: 5554125637370168367, guid: 353728bf7ab32a041b88f476b0656069, type: 3}
+  BrokenSound: {fileID: 0}
   breakingSound: {fileID: 8300000, guid: bb9e3d0f8d0f0554c82557104c3aed74, type: 3}
 --- !u!114 &4487020848647977370
 MonoBehaviour:

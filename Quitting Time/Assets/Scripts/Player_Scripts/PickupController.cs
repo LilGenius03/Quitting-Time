@@ -10,7 +10,6 @@ public class PickupController : MonoBehaviour
 
     private Camera playerCamera;
     private InputAction interactAction;
-
     private Rigidbody heldObjRB;
     private Inventory inventory;
 
@@ -27,6 +26,21 @@ public class PickupController : MonoBehaviour
     public GameObject Default_Reticle;
     public GameObject Hovering_Reticle;
     public GameObject Holding_Reticle;
+
+    [Header("Hover Shader Settings")]
+    public bool enableHoverHightLight = true;
+    
+    [SerializeField] private string highlightFloatProperty = "_Highlight_Thickness"; //Reference name of the float property (this can be changed to a different shader)
+    [SerializeField] private float highlightOnValue = 4f;
+    [SerializeField] private float highlightOffValue = 0f;
+
+    private GameObject currentHighlightedObject; //Object currently highlighted.
+
+    //Used to change shader values without creating material copies
+    private MaterialPropertyBlock highlightBlock;
+    private int highlightPropertyID;
+
+
 
 
     private bool originalGravity;
@@ -58,9 +72,16 @@ public class PickupController : MonoBehaviour
         }
     }
 
+    private void Awake()
+    {
+        highlightBlock = new MaterialPropertyBlock();
+        
+        //Convert the shader property name into an ID.
+        highlightPropertyID = Shader.PropertyToID(highlightFloatProperty);
+    }
+
     private void Start()
     {
-
         inventory = GetComponent<Inventory>();
 
         if (playerMovement == null)
@@ -172,7 +193,9 @@ public class PickupController : MonoBehaviour
 
     private void PickupObject(Rigidbody rb)
     {
-        heldObjRB = rb;
+        //Remove the hover highlight when an object is picked up.
+        UpdateHoverHighlight(null);
+        heldObjRB = rb;        
 
         originalGravity = rb.useGravity;
         originalLinearDamping = rb.linearDamping;
@@ -273,39 +296,13 @@ public class PickupController : MonoBehaviour
 
         Debug.Log("Held object successfully stored!");
     }
-    //Controls which reticle is currently visible.
-    private void UpdateReticle()
+
+    //Finds the actual object the player is looking at.
+    //Returns true if an interactable object is found.
+    private bool TryGetLookedAtObject(out GameObject targetObject)
     {
-        //Hide all when inventroy is open
-        if(playerMovement !=  null && playerMovement.IsInventoryOpen)
-        {
-            SetReticle(false, false, false);
-            return;
-        }
-
-        //show the holding reticle when carrying an object.
-        if(heldObjRB != null)
-        {
-            SetReticle(false, false, true);
-            return;
-        }
-
-        //Check whether the player is hovering over an item
-        bool isHovering = IsLookingAtInteractable();
-
-        if(isHovering)
-        {
-            SetReticle(false, true, false);
-        }
-        else
-        {
-            SetReticle(true, false, false);
-        }
-    }
-
-    //check for objects that can be picked up or collected
-    private bool IsLookingAtInteractable()
-    {
+        targetObject = null;
+        
         if (playerCamera == null)
         {
             return false;
@@ -323,6 +320,7 @@ public class PickupController : MonoBehaviour
 
             if (rb != null)
             {
+                targetObject = rb.gameObject;
                 return true;
             }
         }
@@ -336,12 +334,45 @@ public class PickupController : MonoBehaviour
 
                 if (worldItem != null && worldItem.Data != null)
                 {
+                    Rigidbody rb = hit.collider.GetComponentInParent<Rigidbody>();
+                    //Use the Rigidbody object if one exists
+                    //Otherwise, use the WorldItem object itself
+
+                    targetObject = rb != null ? rb.gameObject : worldItem.gameObject;
                     return true;
                 }
             }
         }
-
         return false;
+    }
+
+    //Controls which reticle is currently visible.
+    private void UpdateReticle()
+    {
+        //Hide all when inventroy is open
+        if (playerMovement != null && playerMovement.IsInventoryOpen)
+        {
+            UpdateHoverHighlight(null);
+            SetReticle(false, false, false);
+            return;
+        }
+
+        // Don't highlight anything while holding an object.
+        if (heldObjRB != null)
+        {
+            UpdateHoverHighlight(null);
+            SetReticle(false, false, true);
+            return;
+        }
+
+        //Check whether the player is hovering over an item
+        bool isHovering = TryGetLookedAtObject(out GameObject targetObject);
+
+        //Update the shader separately from the reticle
+        UpdateHoverHighlight(isHovering ? targetObject : null);
+
+        //Update the reticles
+        SetReticle(!isHovering, isHovering, false);
     }
 
     //Activates the requested reticle and disbales the other two.
@@ -352,9 +383,13 @@ public class PickupController : MonoBehaviour
             Default_Reticle.SetActive(showDefault);
         }
 
-        if (Hovering_Reticle != null && PickupOptionsUI != null)
+        if (Hovering_Reticle != null)
         {
-            Hovering_Reticle.SetActive(showHover);
+            Hovering_Reticle.SetActive(showHover);        
+        }
+
+        if(PickupOptionsUI != null)
+        {
             PickupOptionsUI.SetActive(showHover);
         }
 
@@ -362,6 +397,72 @@ public class PickupController : MonoBehaviour
         {
             Holding_Reticle.SetActive(showHolding);
         }
+    }
+
+    private void SetObjectHighlight(GameObject targetObject, float value)
+    {
+        if(targetObject == null)
+        {
+            return;
+        }
+
+        //Find Renderers on the object and all its children
+        Renderer[] objectRenderers = targetObject.GetComponentsInChildren<Renderer>(true);
+
+        foreach(Renderer objectRenderer in objectRenderers)
+        {
+            if(objectRenderer == null)
+            {
+                continue;
+            }
+
+            //Check each material without creating material instances.
+            Material[] materials = objectRenderer.sharedMaterials;
+
+            for(int i = 0; i < materials.Length; i++)
+            {
+                Material material = materials[i];
+
+                if(material == null || !material.HasProperty(highlightPropertyID))
+                {
+                    continue;
+                }
+
+                //Preserve any other property-block values already assigned
+                objectRenderer.GetPropertyBlock(highlightBlock, i);
+
+                //Change the shader's float property
+                highlightBlock.SetFloat(highlightPropertyID, value);
+
+                //Apply the updated values to this material slot.
+                objectRenderer.SetPropertyBlock(highlightBlock, i);
+            }
+        }
+    }
+
+    //Keep track of the currently highlighted object.
+    private void UpdateHoverHighlight(GameObject newTarget)
+    {
+        //Disable hightlighting globally if the player option is switched off
+        if(!enableHoverHightLight)
+        {
+            newTarget = null;
+        }
+
+        //Nothing has changed, so don't repeatedly update the shader.
+        if(currentHighlightedObject == newTarget)
+        {
+            return; 
+        }
+
+        // Turn off the previous object's highlight.
+        SetObjectHighlight(currentHighlightedObject, highlightOffValue);
+
+        // Remember the new object.
+        currentHighlightedObject = newTarget;
+
+        // Turn on the new object's highlight.
+        SetObjectHighlight(currentHighlightedObject, highlightOnValue);
     }
 
     private void FixedUpdate()
